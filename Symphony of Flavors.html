@@ -1,0 +1,235 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symphony of Flavors</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body {
+  margin: 0;
+  font-family: "Noto Sans JP", sans-serif;
+  background: #f5e8d0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #3b2b1a;
+}
+header {
+  width: 100%;
+  background: #d9c1a1;
+  text-align: center;
+  padding: 10px;
+  font-family: "Playfair Display", serif;
+  font-size: 1.3em;
+  border-bottom: 2px solid #b89b73;
+}
+.container {
+  background: #fff8ef;
+  margin: 10px;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  width: 90%;
+  max-width: 450px;
+}
+canvas {
+  width: 100%;
+  height: 300px;
+  transition: all 0.3s ease;
+}
+.slider-box {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0;
+  position: relative;
+}
+.slider-box label {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.slider-box span {
+  font-size: 0.8em;
+  color: #776b5f;
+}
+
+/* ===== スライダー共通 ===== */
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #d7b274, #b89357);
+  outline: none;
+  box-shadow: inset 0 0 2px rgba(0,0,0,0.3);
+  transition: box-shadow 0.2s ease;
+}
+input[type=range]:active {
+  box-shadow: 0 0 12px rgba(215,178,116,0.7);
+}
+
+/* ===== スライダーつまみ（グラス） ===== */
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: url('glass_white.webp') no-repeat center/contain;
+  cursor: pointer;
+  transition: filter 0.25s ease, transform 0.15s ease;
+}
+input[type=range]:active::-webkit-slider-thumb {
+  filter: drop-shadow(0 0 8px rgba(215,178,116,0.8));
+  transform: scale(1.05);
+}
+input[type=range]::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: url('glass_white.webp') no-repeat center/contain;
+  cursor: pointer;
+}
+
+
+/* ===== 収斂味専用（淡紫カラー） ===== */
+.astringency-box input[type=range] {
+  background: linear-gradient(90deg, #bba2d9, #9b7fc9);
+  box-shadow: inset 0 0 3px rgba(80,60,110,0.3);
+}
+.astringency-box input[type=range]:active {
+  box-shadow: 0 0 12px rgba(160,120,210,0.6);
+}
+.astringency-box {
+  border-top: 2px dashed #ccb89d;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+/* ===== ボタン ===== */
+.btns {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+button {
+  width: 48%;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+#back {
+  background: #fff;
+  border: 2px solid #b89b73;
+  color: #5b4732;
+}
+#back:hover { background: #f3e4d0; }
+#next {
+  background: #d7b274;
+  color: white;
+}
+#next:hover { background: #c49d57; }
+</style>
+</head>
+<body>
+
+<header>Symphony of Flavors</header>
+
+<div class="container">
+  <canvas id="flavorChart"></canvas>
+
+  <div class="slider-box">
+    <label>オイリー感<br><span>Oily</span></label>
+    <input type="range" id="oily" min="0" max="5" step="0.5" value="2.5" oninput="updateChart()">
+  </div>
+
+  <div class="slider-box">
+    <label>酸味<br><span>Acidity</span></label>
+    <input type="range" id="acidity" min="0" max="5" step="0.5" value="2.5" oninput="updateChart()">
+  </div>
+
+  <div class="slider-box">
+    <label>塩味<br><span>Saltiness</span></label>
+    <input type="range" id="saltiness" min="0" max="5" step="0.5" value="2.5" oninput="updateChart()">
+  </div>
+
+  <div class="slider-box">
+    <label>苦味<br><span>Bitterness</span></label>
+    <input type="range" id="bitterness" min="0" max="5" step="0.5" value="2.5" oninput="updateChart()">
+  </div>
+
+  <div class="slider-box">
+    <label>アルコール感<br><span>Alcoholic</span></label>
+    <input type="range" id="alcoholic" min="0" max="5" step="0.5" value="2.5" oninput="updateChart()">
+  </div>
+
+  <div class="slider-box">
+    <label>余韻<br><span>Aftertaste</span></label>
+    <input type="range" id="aftertaste" min="0" max="5" step="0.5" value="2.5" oninput="updateChart()">
+  </div>
+
+  <div class="slider-box astringency-box">
+    <label>収斂味（非連動）<br><span>Astringency</span></label>
+    <input type="range" id="astringency" min="0" max="5" step="0.5" value="0">
+  </div>
+
+  <div class="btns">
+    <button id="back" onclick="history.back()">Back</button>
+    <button id="next" onclick="alert('Next page → aroma balance.html')">NEXT</button>
+  </div>
+</div>
+
+<script>
+const ctx = document.getElementById('flavorChart').getContext('2d');
+const labels = ['Oily','Acidity','Saltiness','Bitterness','Alcoholic','Aftertaste'];
+
+const chart = new Chart(ctx, {
+  type: 'radar',
+  data: {
+    labels: labels,
+    datasets: [{
+      label: 'Symphony of Flavors',
+      data: [2.5, 2.5, 2.5, 2.5, 2.5, 2.5],
+      backgroundColor: 'rgba(215,178,116,0.35)',
+      borderColor: '#d7b274',
+      borderWidth: 3,
+      pointBackgroundColor: '#d7b274'
+    }]
+  },
+  options: {
+    animation: {
+      duration: 500,
+      easing: 'easeOutQuart' // ← 滑らかな更新アニメーション
+    },
+    scales: {
+      r: {
+        min: 0,
+        max: 5,
+        ticks: { display: false },
+        grid: { color: '#ccb89d', lineWidth: 2 },
+        pointLabels: { color: '#3b2b1a', font: { size: 12 } }
+      }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
+
+function updateChart() {
+  chart.data.datasets[0].data = [
+    oily.value,
+    acidity.value,
+    saltiness.value,
+    bitterness.value,
+    alcoholic.value,
+    aftertaste.value
+  ];
+  chart.update();
+}
+</script>
+
+</body>
+</html>
